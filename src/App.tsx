@@ -52,23 +52,40 @@ export default function App() {
     try {
       const medsRef = collection(db, "medicamentos_padrao");
       const meds = [
-        { nome: "AAS 100 MG", apresentacao: "comprimido", indicacao: "PARA EVITAR ENTUPIMENTO NO CORAÇÃO" },
-        { nome: "AMOXICILINA 500", apresentacao: "cápsula", indicacao: "PARA INFECÇÃO NOS PULMÕES" },
+        { nome: "OTOCORT", apresentacao: "gota", indicacao: "PARA DOR DE OUVIDO" },
+        { nome: "MILIOR 300", apresentacao: "comprimido", indicacao: "PARA DOR MUSCULAR" },
+        { nome: "HIDRÓXIDO DE ALUMÍNIO", apresentacao: "líquido/xarope", indicacao: "PARA AZIA E QUEIMAÇÃO" },
+        { nome: "DRAMIN B6", apresentacao: "gota", indicacao: "PARA ENJOO E ESTÔMAGO" },
+        { nome: "AAS 100 MG", apresentacao: "comprimido", indicacao: "PARA EVITAR ENTUPIMENTO" },
+        { nome: "AMOXICILINA 500 MG", apresentacao: "cápsula", indicacao: "PARA INFECÇÃO" },
         { nome: "DIPIRONA 500 MG", apresentacao: "líquido/xarope", indicacao: "PARA DOR E FEBRE" },
         { nome: "OMEPRAZOL 20 MG", apresentacao: "cápsula", indicacao: "PARA PROTEGER O ESTÔMAGO" },
         { nome: "LORATADINA", apresentacao: "comprimido", indicacao: "PARA ALERGIA" },
-        { nome: "FENOBARBITAL", apresentacao: "gota", indicacao: "PARA O SISTEMA NERVOSO E CÉREBRO" },
-        { nome: "CÁLCIO", apresentacao: "comprimido", indicacao: "PARA OS OSSOS" },
-        { nome: "PREDNISONA", apresentacao: "comprimido", indicacao: "PARA INFLAMAÇÃO" },
+        { nome: "FENOBARBITAL", apresentacao: "gota", indicacao: "PARA O SISTEMA NERVOSO E CEREBRO" },
+        { nome: "COLÍRIO", apresentacao: "gota", indicacao: "PARA OS OLHOS" },
       ];
       for (const m of meds) {
         await addDoc(medsRef, m);
       }
 
       const pacRef = collection(db, "pacientes");
-      await addDoc(pacRef, { nome: "TESTE DE CADASTRO", prontuario: "555555", nascimento: "01/01/2000" });
+      await addDoc(pacRef, { 
+        nome: "ANTONIO BRITO (GILMAR)", 
+        prontuario: "5233555", 
+        nascimento: "01/01/1960",
+        temAlergia: false,
+        contato: "(21) 99999-9999"
+      });
+      await addDoc(pacRef, { 
+        nome: "TESTE DE CADASTRO", 
+        prontuario: "555555", 
+        nascimento: "01/05/2000",
+        temAlergia: true,
+        alergiasDescricao: "DIPIRONA"
+      });
       
-      alert("Banco de dados sincronizado com os padrões das imagens!");
+      const promptMeds = "Banco de dados sincronizado! Agora os dados que você viu nas imagens foram criados neste projeto.";
+      alert(promptMeds);
     } catch (error) {
       console.error(error);
     }
@@ -181,16 +198,20 @@ export default function App() {
         <section className="space-y-6">
           <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-gray-100">
             <h2 className="text-xl font-bold mb-6 flex items-center gap-2"><UserPlus size={20} className="text-blue-500" /> Selecionar Paciente</h2>
-            <select 
-              className="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-blue-500 outline-none transition-all"
-              value={selectedPaciente}
-              onChange={(e) => setSelectedPaciente(e.target.value)}
-            >
-              <option value="">Escolha um paciente...</option>
-              {pacientes.map(p => (
-                <option key={p.id} value={p.id}>{p.nome}</option>
-              ))}
-            </select>
+            {pacientes.length === 0 ? (
+              <div className="text-sm text-gray-400 bg-gray-50 p-4 rounded-xl italic">Nenhum paciente encontrado. Use o botão 🗄️ acima para sincronizar.</div>
+            ) : (
+              <select 
+                className="w-full p-4 bg-gray-50 border-2 border-gray-100 rounded-2xl focus:border-blue-500 outline-none transition-all"
+                value={selectedPaciente}
+                onChange={(e) => setSelectedPaciente(e.target.value)}
+              >
+                <option value="">Escolha um paciente...</option>
+                {pacientes.map(p => (
+                  <option key={p.id} value={p.id}>{p.nome} {p.prontuario ? `(${p.prontuario})` : ''}</option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div className="bg-white p-6 rounded-3xl shadow-sm border-2 border-gray-100">

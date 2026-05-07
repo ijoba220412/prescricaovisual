@@ -1,5 +1,5 @@
 import React from "react";
-import { PillIcon, CapsuleIcon, SyrupIcon, DropperIcon, HeartVesselIcon, HeadsetPainIcon, StomachIcon, EyeIcon, LungIcon, BrainIcon, BoneIcon, BugIcon, ThermometerIcon, DropletsIcon } from "../lib/icons";
+import { PillIcon, CapsuleIcon, SyrupIcon, DropperIcon, HeartVesselIcon, HeadsetPainIcon, StomachIcon, EyeIcon, LungIcon, BrainIcon, BoneIcon, BugIcon, ThermometerIcon, DropletsIcon, EarIcon, MuscleIcon, FireStomachIcon } from "../lib/icons";
 import { User, Stethoscope, Building2, Sun, Moon, Sunrise, Sunset } from "lucide-react";
 
 interface PrescriptionItem {
@@ -23,6 +23,15 @@ const getIndicationIcon = (indicacao: string) => {
   
   if (normalized.includes("alergia") || normalized.includes("coceira") || normalized.includes("espirro")) {
     return <BugIcon size={64} />;
+  }
+  if (normalized.includes("ouvido") || normalized.includes("otite") || normalized.includes("escuta")) {
+    return <EarIcon size={64} />;
+  }
+  if (normalized.includes("músculo") || normalized.includes("muscular") || normalized.includes("corpo") || normalized.includes("fisgada") || normalized.includes("cãibra")) {
+    return <MuscleIcon size={64} />;
+  }
+  if (normalized.includes("azia") || normalized.includes("queimação") || normalized.includes("refluxo") || normalized.includes("má digestão")) {
+    return <FireStomachIcon size={64} />;
   }
   if (normalized.includes("nervoso") || normalized.includes("cérebro") || normalized.includes("neurológico") || normalized.includes("convulsão") || normalized.includes("epilepsia")) {
     return <BrainIcon size={64} />;
@@ -85,19 +94,32 @@ export const VisualPrescription = React.forwardRef<HTMLDivElement, VisualPrescri
           <div className="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-600 border-2 border-blue-100">
             <Building2 size={40} />
           </div>
+          {paciente.prontuario && (
+            <div className="flex flex-col">
+               <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Prontuário</span>
+               <span className="text-lg font-mono font-bold text-blue-800">{paciente.prontuario}</span>
+            </div>
+          )}
         </div>
         <div className="flex gap-6">
+          {/* Alerta de Alergia se existir */}
+          {(paciente as any).temAlergia && (
+            <div className="flex flex-col items-center justify-center px-4 bg-red-50 border-2 border-red-200 rounded-2xl animate-pulse">
+               <span className="text-[10px] font-black text-red-600 uppercase">ALERGIA!</span>
+               <span className="text-xs font-bold text-red-700">{(paciente as any).alergiasDescricao || "Sím sim"}</span>
+            </div>
+          )}
           <div className="flex flex-col items-center gap-1">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 border-2 border-dashed border-gray-200">
                <User size={32} />
             </div>
-            <div className="text-[10px] font-bold text-gray-300 uppercase">{paciente.nome}</div>
+            <div className="text-[10px] font-bold text-gray-500 uppercase">{paciente.nome}</div>
           </div>
           <div className="flex flex-col items-center gap-1">
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-gray-400 border-2 border-dashed border-gray-200">
                <Stethoscope size={32} />
             </div>
-            <div className="text-[10px] font-bold text-gray-300 uppercase">{profissional.nome}</div>
+            <div className="text-[10px] font-bold text-gray-500 uppercase">{profissional.nome}</div>
           </div>
         </div>
       </header>

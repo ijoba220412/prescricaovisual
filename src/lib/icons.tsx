@@ -111,6 +111,32 @@ export const DropletsIcon = ({ size = 48, color = "#06b6d4", className = "" }) =
   </svg>
 );
 
+export const EarIcon = ({ size = 48, color = "#f97316", className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M6 8.5a6.5 6.5 0 1 1 13 0c0 6-6 6-6 10a3.5 3.5 0 1 1-7 0" />
+    <path d="M15 8.5a2.5 2.5 0 0 0-5 0v1a2 2 0 0 1-2 2" />
+    <path d="M8 15h.01" />
+  </svg>
+);
+
+export const MuscleIcon = ({ size = 48, color = "#84cc16", className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M12 10c0-2-2-4-5-4s-5 2-5 4 2 4 5 4 5-2 5-4Z" />
+    <path d="M12 10c0 2 2 4 5 4s5-2 5-4-2-4-5-4-5 2-5 4Z" />
+    <path d="M12 3v18" />
+    <path d="M7 14c0 2 2 3 5 3s5-1 5-3" />
+  </svg>
+);
+
+export const FireStomachIcon = ({ size = 48, color = "#ef4444", className = "" }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <path d="M12 3c-4.5 0-8 3.5-8 8 0 2.5 1.5 5 4 6.5s4 3 4 5" />
+    <path d="M12 3c4.5 0 8 3.5 8 8 0 2.5-1.5 5-4 6.5s-4 3-4 5" />
+    <path d="M12 7c1 1.5 0 3-1 4.5s.5 3 2 3.5" />
+    <path d="M10 9c0 2 1 3 1 5" />
+  </svg>
+);
+
 export const HeadsetPainIcon = ({ size = 48, color = "#3b82f6", className = "" }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
     <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Z" />
