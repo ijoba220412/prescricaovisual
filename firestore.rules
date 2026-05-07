@@ -25,34 +25,28 @@ service cloud.firestore {
 
     // --- Pacientes ---
     match /pacientes/{pacienteId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow read, write: if true;
     }
 
     // --- Medicamentos Padrão ---
     match /medicamentos_padrao/{medicamentoId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow read, write: if true;
     }
 
     // --- Profissionais ---
     match /profissionais/{profissionalId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow read, write: if true;
     }
 
     // --- Instituições ---
     match /instituicoes/{instituicaoId} {
-      allow read: if isSignedIn();
-      allow write: if isSignedIn();
+      allow read, write: if true;
     }
 
     // --- Receitas ---
     match /receitas/{receitaId} {
-      allow read: if isSignedIn();
-      allow create: if isSignedIn();
-      allow update: if false; 
-      allow delete: if false;
+      allow read, create: if true;
+      allow update, delete: if false;
     }
   }
 }

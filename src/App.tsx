@@ -8,7 +8,11 @@ import { Plus, Printer, LogIn, Database, UserPlus, Pill, User as UserIcon } from
 import { motion, AnimatePresence } from "motion/react";
 
 export default function App() {
-  const [user, setUser] = useState<any>(null);
+  const [user, setUser] = useState<any>({
+    displayName: "Profissional Convidado",
+    photoURL: "https://api.dicebear.com/7.x/avataaars/svg?seed=guest",
+    uid: "guest-user-123"
+  });
   const [pacientes, setPacientes] = useState<any[]>([]);
   const [medicamentos, setMedicamentos] = useState<any[]>([]);
   const [prescricoes, setPrescricoes] = useState<any[]>([]);
@@ -24,10 +28,13 @@ export default function App() {
   });
 
   useEffect(() => {
+    // Auth turned off as per user request
+    /*
     const unsubscribe = onAuthStateChanged(auth, (u) => {
       setUser(u);
     });
     return () => unsubscribe();
+    */
   }, []);
 
   useEffect(() => {
@@ -148,6 +155,7 @@ export default function App() {
     };
   };
 
+  /* 
   if (!user) {
     return (
       <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center p-4">
@@ -172,6 +180,7 @@ export default function App() {
       </div>
     );
   }
+  */
 
   const prescriptionData = getFullPrescriptionData();
 
