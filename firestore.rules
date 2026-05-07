@@ -26,29 +26,13 @@ service cloud.firestore {
     // --- Pacientes ---
     match /pacientes/{pacienteId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && isValidPaciente(incoming());
-      allow update: if isSignedIn() && isValidPaciente(incoming()) && incoming().nome == existing().nome;
-      allow delete: if false;
-    }
-
-    function isValidPaciente(data) {
-      return data.keys().hasAll(['nome']) && 
-             data.nome is string && data.nome.size() > 0 && data.nome.size() < 100;
+      allow write: if isSignedIn();
     }
 
     // --- Medicamentos Padrão ---
     match /medicamentos_padrao/{medicamentoId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && isValidMedicamento(incoming());
-      allow update: if isSignedIn() && isValidMedicamento(incoming());
-      allow delete: if false;
-    }
-
-    function isValidMedicamento(data) {
-      return data.keys().hasAll(['nome', 'apresentacao', 'indicacao']) &&
-             data.nome is string && data.nome.size() > 0 &&
-             data.apresentacao in ['comprimido', 'cápsula', 'líquido/xarope', 'gota'] &&
-             data.indicacao is string;
+      allow write: if isSignedIn();
     }
 
     // --- Profissionais ---
@@ -63,20 +47,12 @@ service cloud.firestore {
       allow write: if isSignedIn();
     }
 
-    // --- Prescrições ---
-    match /prescricoes/{prescricaoId} {
+    // --- Receitas ---
+    match /receitas/{receitaId} {
       allow read: if isSignedIn();
-      allow create: if isSignedIn() && isValidPrescricao(incoming());
-      allow update: if false; // Immutable
+      allow create: if isSignedIn();
+      allow update: if false; 
       allow delete: if false;
-    }
-
-    function isValidPrescricao(data) {
-      return data.keys().hasAll(['pacienteId', 'profissionalId', 'itens', 'createdAt']) &&
-             isValidId(data.pacienteId) &&
-             isValidId(data.profissionalId) &&
-             data.itens is list && data.itens.size() <= 20 &&
-             data.createdAt == request.time;
     }
   }
 }

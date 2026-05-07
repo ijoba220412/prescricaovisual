@@ -1,6 +1,6 @@
 {
-  "name": "Prescrição Visual",
-  "description": "App para geração de prescrições visuais para pacientes analfabetos.",
+  "name": "Receita Facilitada",
+  "description": "App para geração de prescrições visuais intuitivas para pacientes analfabetos.",
   "requestFramePermissions": [],
   "majorCapabilities": []
 }

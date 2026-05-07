@@ -1,33 +1,59 @@
 import React from "react";
-import { PillIcon, CapsuleIcon, SyrupIcon, DropperIcon, HeartVesselIcon, HeadsetPainIcon } from "../lib/icons";
+import { PillIcon, CapsuleIcon, SyrupIcon, DropperIcon, HeartVesselIcon, HeadsetPainIcon, StomachIcon, EyeIcon, LungIcon, BrainIcon, BoneIcon, BugIcon, ThermometerIcon, DropletsIcon } from "../lib/icons";
 import { User, Stethoscope, Building2, Sun, Moon, Sunrise, Sunset } from "lucide-react";
 
 interface PrescriptionItem {
-  medicamentoId: string;
+  medicamentoId?: string;
   nome: string;
-  apresentacao: "comprimido" | "cápsula" | "líquido/xarope" | "gota";
+  apresentacao: string;
   indicacao: string;
-  dose: number;
-  frequenciaVisual: "manha" | "almoço" | "tarde" | "noite" | "todos";
+  dose: string | number;
+  frequenciaVisual?: string;
 }
 
 interface VisualPrescriptionProps {
-  paciente: { nome: string; avatarUrl?: string };
-  profissional: { nome: string; registro?: string };
+  paciente: { nome: string; prontuario?: string };
+  profissional: { nome: string; registro?: string; numeroRegistro?: string };
   instituicao: { nome: string; logoUrl?: string };
   itens: PrescriptionItem[];
 }
 
 const getIndicationIcon = (indicacao: string) => {
   const normalized = indicacao.toLowerCase();
-  if (normalized.includes("dor") || normalized.includes("febre") || normalized.includes("cabeça")) {
-    return <HeadsetPainIcon size={48} />;
+  
+  if (normalized.includes("alergia") || normalized.includes("coceira") || normalized.includes("espirro")) {
+    return <BugIcon size={64} />;
+  }
+  if (normalized.includes("nervoso") || normalized.includes("cérebro") || normalized.includes("neurológico") || normalized.includes("convulsão") || normalized.includes("epilepsia")) {
+    return <BrainIcon size={64} />;
+  }
+  if (normalized.includes("osso") || normalized.includes("fratura") || normalized.includes("articulação") || normalized.includes("coluna")) {
+    return <BoneIcon size={64} />;
+  }
+  if (normalized.includes("febre") || normalized.includes("infecção") || normalized.includes("inflamação")) {
+    return <ThermometerIcon size={64} />;
+  }
+  if (normalized.includes("gripe") || normalized.includes("resfriado") || normalized.includes("nariz") || normalized.includes("escorrimento")) {
+    return <DropletsIcon size={64} />;
+  }
+  if (normalized.includes("dor") || normalized.includes("cabeça") || normalized.includes("enxaqueca")) {
+    return <HeadsetPainIcon size={64} />;
   }
   if (normalized.includes("coração") || normalized.includes("entupimento") || normalized.includes("pressão")) {
-    return <HeartVesselIcon size={48} />;
+    return <HeartVesselIcon size={64} />;
   }
+  if (normalized.includes("estômago") || normalized.includes("barriga") || normalized.includes("digestão") || normalized.includes("gastrite")) {
+    return <StomachIcon size={64} />;
+  }
+  if (normalized.includes("olho") || normalized.includes("visão") || normalized.includes("conjuntivite")) {
+    return <EyeIcon size={64} />;
+  }
+  if (normalized.includes("pulmão") || normalized.includes("respiração") || normalized.includes("tosse") || normalized.includes("asma") || normalized.includes("bronquite")) {
+    return <LungIcon size={64} />;
+  }
+  
   // Default fallback
-  return <div className="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center">❓</div>;
+  return <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-2xl">💊</div>;
 };
 
 const getFormIcon = (form: string, size = 32) => {
@@ -114,23 +140,29 @@ export const VisualPrescription = React.forwardRef<HTMLDivElement, VisualPrescri
 
             {/* Dosage - The "How much" */}
             <div className="flex-1 flex flex-wrap items-center justify-center gap-4 p-6 bg-white">
-              {Array.from({ length: item.dose }).map((_, i) => (
-                <div key={i} className="animate-in fade-in zoom-in duration-500" style={{ animationDelay: `${i * 100}ms` }}>
-                  {getFormIcon(item.apresentacao, 48)}
-                </div>
-              ))}
-              {item.dose === 0 && <div className="text-gray-300 italic">0</div>}
+              {(() => {
+                const doseStr = String(item.dose);
+                const match = doseStr.match(/(\d+)/);
+                const quantity = match ? parseInt(match[1]) : 1;
+                
+                return Array.from({ length: Math.min(quantity, 10) }).map((_, i) => (
+                  <div key={i} className="animate-in fade-in zoom-in duration-500" style={{ animationDelay: `${i * 100}ms` }}>
+                    {getFormIcon(item.apresentacao, 56)}
+                  </div>
+                ));
+              })()}
+              {String(item.dose) === "0" && <div className="text-gray-100 italic">...</div>}
             </div>
           </div>
         ))}
       </div>
 
-      {/* Footer */}
+      {/* Footer - No text if possible, but date is fine for record */}
       <footer className="mt-auto pt-8 border-t-2 border-gray-100 flex justify-between items-end opacity-50 text-[10px] uppercase font-bold tracking-widest">
-         <div>Gerado em: {new Date().toLocaleDateString()}</div>
+         <div>{new Date().toLocaleDateString()}</div>
          <div className="flex items-center gap-2">
            <div className="w-12 h-0.5 bg-gray-300"></div>
-           Assinatura / Carimbo
+           <Stethoscope size={16} />
          </div>
       </footer>
     </div>

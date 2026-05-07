@@ -41,27 +41,34 @@ export default function App() {
       setMedicamentos(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
     }, err => handleFirestoreError(err, OperationType.LIST, "medicamentos_padrao"));
 
-    return () => { unsubP(); unsubM(); };
+    const unsubR = onSnapshot(collection(db, "receitas"), (snapshot) => {
+      setPrescricoes(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+    }, err => handleFirestoreError(err, OperationType.LIST, "receitas"));
+
+    return () => { unsubP(); unsubM(); unsubR(); };
   }, [user]);
 
   const seedDatabase = async () => {
     try {
       const medsRef = collection(db, "medicamentos_padrao");
       const meds = [
-        { nome: "Losartana", apresentacao: "comprimido", indicacao: "Para pressão" },
-        { nome: "Amoxicilina", apresentacao: "cápsula", indicacao: "Para infecção" },
-        { nome: "Paracetamol", apresentacao: "líquido/xarope", indicacao: "Para dor e febre" },
-        { nome: "Rinosoro", apresentacao: "gota", indicacao: "Para o nariz" },
+        { nome: "AAS 100 MG", apresentacao: "comprimido", indicacao: "PARA EVITAR ENTUPIMENTO NO CORAÇÃO" },
+        { nome: "AMOXICILINA 500", apresentacao: "cápsula", indicacao: "PARA INFECÇÃO NOS PULMÕES" },
+        { nome: "DIPIRONA 500 MG", apresentacao: "líquido/xarope", indicacao: "PARA DOR E FEBRE" },
+        { nome: "OMEPRAZOL 20 MG", apresentacao: "cápsula", indicacao: "PARA PROTEGER O ESTÔMAGO" },
+        { nome: "LORATADINA", apresentacao: "comprimido", indicacao: "PARA ALERGIA" },
+        { nome: "FENOBARBITAL", apresentacao: "gota", indicacao: "PARA O SISTEMA NERVOSO E CÉREBRO" },
+        { nome: "CÁLCIO", apresentacao: "comprimido", indicacao: "PARA OS OSSOS" },
+        { nome: "PREDNISONA", apresentacao: "comprimido", indicacao: "PARA INFLAMAÇÃO" },
       ];
       for (const m of meds) {
         await addDoc(medsRef, m);
       }
 
       const pacRef = collection(db, "pacientes");
-      await addDoc(pacRef, { nome: "João Silva", createdAt: serverTimestamp() });
-      await addDoc(pacRef, { nome: "Maria Souza", createdAt: serverTimestamp() });
+      await addDoc(pacRef, { nome: "TESTE DE CADASTRO", prontuario: "555555", nascimento: "01/01/2000" });
       
-      alert("Banco de dados semeado com sucesso!");
+      alert("Banco de dados sincronizado com os padrões das imagens!");
     } catch (error) {
       console.error(error);
     }
@@ -69,6 +76,37 @@ export default function App() {
 
   const addPrescriptionItem = () => {
     setNewPrescriptionItems([...newPrescriptionItems, { medicamentoId: "", dose: 1, frequenciaVisual: "manha" }]);
+  };
+
+  const savePrescription = async () => {
+    if (!selectedPaciente || !user) return;
+    try {
+      const p = pacientes.find(p => p.id === selectedPaciente);
+      const data = {
+        nomePaciente: p.nome,
+        pacienteId: p.id,
+        medico: user.displayName,
+        profissionalId: user.uid,
+        nomeInstituicao: "Unidade de Saúde Central",
+        dataEmissao: new Date().toISOString().split('T')[0],
+        medicamentos_fixos: newPrescriptionItems.map(item => {
+          const med = medicamentos.find(m => m.id === item.medicamentoId);
+          return {
+            nome: med?.nome || "Medicamento",
+            indicacao: med?.indicacao || "Geral",
+            dose: item.dose,
+            apresentacao: med?.apresentacao || "comprimido",
+            frequenciaVisual: item.frequenciaVisual
+          };
+        }),
+        createdAt: serverTimestamp(),
+        status: "Ativa"
+      };
+      await addDoc(collection(db, "receitas"), data);
+      alert("Receita salva no histórico com sucesso!");
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, "receitas");
+    }
   };
 
   const getFullPrescriptionData = () => {
@@ -86,7 +124,7 @@ export default function App() {
     });
 
     return {
-      paciente: { nome: paciente.nome },
+      paciente: { nome: paciente.nome, prontuario: paciente.prontuario },
       profissional: { nome: user?.displayName || "Dr. Profissional" },
       instituicao: { nome: "Unidade de Saúde Central" },
       itens: items
@@ -224,13 +262,22 @@ export default function App() {
           </div>
 
           {prescriptionData && (
-            <button 
-              onClick={() => handlePrint()}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-5 px-8 rounded-3xl transition-all shadow-xl hover:shadow-blue-200 flex items-center justify-center gap-3 active:scale-[0.98]"
-            >
-              <Printer size={24} />
-              IMPRIMIR PRESCRIÇÃO VISUAL
-            </button>
+            <div className="flex gap-4">
+              <button 
+                onClick={savePrescription}
+                className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-5 px-8 rounded-3xl transition-all shadow-xl hover:shadow-green-200 flex items-center justify-center gap-3 active:scale-[0.98]"
+              >
+                <LogIn size={24} className="rotate-90" />
+                SALVAR
+              </button>
+              <button 
+                onClick={() => handlePrint()}
+                className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-5 px-8 rounded-3xl transition-all shadow-xl hover:shadow-blue-200 flex items-center justify-center gap-3 active:scale-[0.98]"
+              >
+                <Printer size={24} />
+                IMPRIMIR
+              </button>
+            </div>
           )}
         </section>
 
