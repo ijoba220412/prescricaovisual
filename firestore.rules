@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Pacientes ---
+    match /pacientes/{pacienteId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidPaciente(incoming());
+      allow update: if isSignedIn() && isValidPaciente(incoming()) && incoming().nome == existing().nome;
+      allow delete: if false;
+    }
+
+    function isValidPaciente(data) {
+      return data.keys().hasAll(['nome']) && 
+             data.nome is string && data.nome.size() > 0 && data.nome.size() < 100;
+    }
+
+    // --- Medicamentos Padrão ---
+    match /medicamentos_padrao/{medicamentoId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidMedicamento(incoming());
+      allow update: if isSignedIn() && isValidMedicamento(incoming());
+      allow delete: if false;
+    }
+
+    function isValidMedicamento(data) {
+      return data.keys().hasAll(['nome', 'apresentacao', 'indicacao']) &&
+             data.nome is string && data.nome.size() > 0 &&
+             data.apresentacao in ['comprimido', 'cápsula', 'líquido/xarope', 'gota'] &&
+             data.indicacao is string;
+    }
+
+    // --- Profissionais ---
+    match /profissionais/{profissionalId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    // --- Instituições ---
+    match /instituicoes/{instituicaoId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    // --- Prescrições ---
+    match /prescricoes/{prescricaoId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidPrescricao(incoming());
+      allow update: if false; // Immutable
+      allow delete: if false;
+    }
+
+    function isValidPrescricao(data) {
+      return data.keys().hasAll(['pacienteId', 'profissionalId', 'itens', 'createdAt']) &&
+             isValidId(data.pacienteId) &&
+             isValidId(data.profissionalId) &&
+             data.itens is list && data.itens.size() <= 20 &&
+             data.createdAt == request.time;
+    }
+  }
+}

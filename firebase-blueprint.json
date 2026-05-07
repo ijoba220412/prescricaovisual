@@ -1,0 +1,92 @@
+{
+  "entities": {
+    "Paciente": {
+      "title": "Paciente",
+      "description": "Informações do paciente",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nome"]
+    },
+    "MedicamentoPadrao": {
+      "title": "Medicamento Padrão",
+      "description": "Catálogo de medicamentos",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string" },
+        "apresentacao": { "type": "string", "enum": ["comprimido", "cápsula", "líquido/xarope", "gota"] },
+        "indicacao": { "type": "string" },
+        "iconPath": { "type": "string" }
+      },
+      "required": ["nome", "apresentacao", "indicacao"]
+    },
+    "Profissional": {
+      "title": "Profissional",
+      "description": "Médico ou profissional de saúde",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string" },
+        "registro": { "type": "string" }
+      },
+      "required": ["nome"]
+    },
+    "Instituicao": {
+      "title": "Instituição",
+      "description": "Unidade de saúde",
+      "type": "object",
+      "properties": {
+        "nome": { "type": "string" },
+        "logoUrl": { "type": "string" }
+      },
+      "required": ["nome"]
+    },
+    "Prescricao": {
+      "title": "Prescrição",
+      "description": "Receita visual para o paciente",
+      "type": "object",
+      "properties": {
+        "pacienteId": { "type": "string" },
+        "profissionalId": { "type": "string" },
+        "instituicaoId": { "type": "string" },
+        "itens": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "medicamentoId": { "type": "string" },
+              "dose": { "type": "integer" },
+              "frequenciaVisual": { "type": "string" },
+              "posologiaIcon": { "type": "string" }
+            }
+          }
+        },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["pacienteId", "profissionalId", "itens"]
+    }
+  },
+  "firestore": {
+    "/pacientes/{pacienteId}": {
+      "schema": "Paciente",
+      "description": "Coleção de pacientes"
+    },
+    "/medicamentos_padrao/{medicamentoId}": {
+      "schema": "MedicamentoPadrao",
+      "description": "Catálogo de medicamentos"
+    },
+    "/profissionais/{profissionalId}": {
+      "schema": "Profissional",
+      "description": "Coleção de profissionais"
+    },
+    "/instituicoes/{instituicaoId}": {
+      "schema": "Instituicao",
+      "description": "Coleção de instituições"
+    },
+    "/prescricoes/{prescricaoId}": {
+      "schema": "Prescricao",
+      "description": "Coleção de prescrições"
+    }
+  }
+}

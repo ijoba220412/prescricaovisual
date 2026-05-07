@@ -1,0 +1,71 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Role helpers (example: checking if user is an admin - we'll assume professional can do most things)
+    // For this app, let's assume any signed-in user (professional/staff) can manage data for now,
+    // but in a real app we'd have stricter roles.
+    
+    match /pacientes/{pacienteId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidPaciente(incoming());
+      allow update: if isSignedIn() && isValidPaciente(incoming()) && incoming().nome == existing().nome;
+      allow delete: if false;
+    }
+
+    match /medicamentos_padrao/{medicamentoId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn(); // In production, only admins
+    }
+
+    match /profissionais/{profissionalId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    match /instituicoes/{instituicaoId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn();
+    }
+
+    match /prescricoes/{prescricaoId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isValidPrescricao(incoming());
+      allow update: if false; // Prescriptions should be immutable
+      allow delete: if false;
+    }
+
+    function isValidPaciente(data) {
+      return data.keys().hasAll(['nome']) && 
+             data.nome is string && data.nome.size() > 0 && data.nome.size() < 100;
+    }
+
+    function isValidPrescricao(data) {
+      return data.keys().hasAll(['pacienteId', 'profissionalId', 'itens', 'createdAt']) &&
+             isValidId(data.pacienteId) &&
+             isValidId(data.profissionalId) &&
+             data.itens is list && data.itens.size() > 0;
+    }
+  }
+}
